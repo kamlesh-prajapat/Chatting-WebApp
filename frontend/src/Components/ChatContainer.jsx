@@ -7,6 +7,10 @@ import { formatMessageTime } from "../lib/chat.utils.js";
 import { useAuthStore } from "../store/useAuthStore.js";
 import { toast } from "react-hot-toast";
 import { X } from "lucide-react"; // Close button icon
+<<<<<<< HEAD
+=======
+import GroupChatHeader from "./groups/GroupHeader.jsx";
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
 
 const ChatContainer = () => {
   const {
@@ -18,24 +22,45 @@ const ChatContainer = () => {
     unsubscribeFromMessages,
     setMessages,
     sendMessage: sendMessageToServer,
+<<<<<<< HEAD
   } = useChatStore();
 
   const {
     getMessages:groupMessages,
     getGroupMessages,
+=======
+    typingUsers
+  } = useChatStore();
+
+  const {
+    messages: groupMessages,
+    getMessages: getGroupMessages,
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
     selectedGroup,
     sendMessage: sendGroupMessage,
     subscribeToGroupMessages,
     unsubscribeFromGroupMessages,
     setGroupMessages,
+<<<<<<< HEAD
+=======
+    typingUsers: groupTypingUsers
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
   } = useGroupStore();
 
   const { authUser } = useAuthStore();
   const messageEndRef = useRef(null);
   const [fullMedia, setFullMedia] = useState(null); // For viewing media full-screen
+<<<<<<< HEAD
 
   // Check if it's a group chat or single user chat
   const isGroupChat = Boolean(selectedGroup?._id);
+=======
+  const messagesContainerRef = useRef(null);
+
+  // Check if it's a group chat or single user chat
+  const isGroupChat = Boolean(selectedGroup?._id);
+
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
   const selectedChat = isGroupChat ? selectedGroup : selectedUser;
 
   useEffect(() => {
@@ -44,6 +69,10 @@ const ChatContainer = () => {
     const fetchMessages = async () => {
       try {
         setMessages([]); // Clear messages before fetching new ones
+<<<<<<< HEAD
+=======
+        setGroupMessages([]); // Clear messages before fetching new ones
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
         if (isGroupChat) {
           await getGroupMessages(selectedChat._id);
           subscribeToGroupMessages();
@@ -69,8 +98,11 @@ const ChatContainer = () => {
     }
   }, [messages, groupMessages]);
 
+<<<<<<< HEAD
   console.log("Messages:", messages);
 
+=======
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
   const handleSendMessage = async (text, messageType, mediaUrl = null) => {
     if (!text && !mediaUrl) return;
 
@@ -114,12 +146,34 @@ const ChatContainer = () => {
   }
 
   return (
+<<<<<<< HEAD
     <div className="flex-1 flex flex-col overflow-auto">
       <ChatHeader title={selectedChat.name || selectedChat.username} />
       
       <div className="flex-1 p-4 space-y-2">
         {(isGroupChat ? groupMessages : messages).map((message, index) => {
           const isSender = message.senderId._id === authUser._id;
+=======
+    <div className="flex-1 flex flex-col h-full">
+      {/* Fixed Header */}
+      <div className="sticky top-0 z-10  bg-gray-900">
+        {isGroupChat ? <GroupChatHeader /> : <ChatHeader title={selectedChat.name || selectedChat.username} />}
+      </div>
+
+      {/* Scrollable Messages */}
+      <div 
+        className="flex-1 overflow-y-auto p-4 space-y-2"
+        ref={messagesContainerRef}
+      >
+        {(isGroupChat ? groupMessages : messages).map((message, index) => {
+          const isSender = isGroupChat ? message.sender._id === authUser._id : message.senderId._id === authUser._id;
+
+          const senderProfileImage = isSender
+            ? authUser?.profileImage || "/images/default-profile.png"
+            : isGroupChat
+            ? message.sender.profileImage || "/images/default-profile.png"
+            : selectedUser?.profileImage || "/images/default-profile.png";
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
 
           return (
             <div
@@ -130,8 +184,19 @@ const ChatContainer = () => {
               <div className="chat-header">
                 <time className="text-xs opacity-50">{formatMessageTime(message.createdAt)}</time>
               </div>
+<<<<<<< HEAD
               <div className="chat-bubble">
                 {/* Image Preview */}
+=======
+              <div className="chat-header">
+                {!isSender && (
+                  <span className="text-sm p-2 font-semibold">
+                    {isGroupChat ? message.sender.username : message.senderId.username}
+                  </span>
+                )}
+              </div>
+              <div className="chat-bubble">
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
                 {message.messageType === "image" && (
                   <img
                     src={message.mediaUrl}
@@ -140,22 +205,31 @@ const ChatContainer = () => {
                     onClick={() => setFullMedia({ type: "image", url: message.mediaUrl })}
                   />
                 )}
+<<<<<<< HEAD
 
                 {/* Video Preview */}
+=======
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
                 {message.messageType === "video" && (
                   <video controls className="w-40 rounded-md cursor-pointer">
                     <source src={message.mediaUrl} type="video/mp4" />
                   </video>
                 )}
+<<<<<<< HEAD
 
                 {/* Audio Preview */}
+=======
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
                 {message.messageType === "audio" && (
                   <audio controls>
                     <source src={message.mediaUrl} type="audio/mp3" />
                   </audio>
                 )}
+<<<<<<< HEAD
 
                 {/* Document Link */}
+=======
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
                 {message.messageType === "document" && (
                   <a
                     href={message.mediaUrl}
@@ -166,16 +240,49 @@ const ChatContainer = () => {
                     View Document
                   </a>
                 )}
+<<<<<<< HEAD
 
                 {/* Text Message */}
                 {message.text && <p>{message.text}</p>}
+=======
+                {isGroupChat ? message.messageType && <p>{message.message}</p> : message.text && <p>{message.text}</p>}
+                <time className="text-xs opacity-50">{formatMessageTime(message.createdAt)}</time>
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
               </div>
             </div>
           );
         })}
+<<<<<<< HEAD
         <div ref={messageEndRef} />
       </div>
 
+=======
+
+        {/* Typing Indicator */}
+        {(Object.keys(typingUsers).length > 0 || Object.keys(groupTypingUsers).length > 0) && (
+          <div className="flex items-center gap-2 px-4 py-2 bg-gray-800 rounded-lg w-fit">
+            <span className="text-sm text-gray-300">
+              {Object.keys(groupTypingUsers).length > 0
+                ? `${Object.values(groupTypingUsers).join(", ")} ${Object.keys(groupTypingUsers).length > 1 ? "are" : "is"} typing...`
+                : `${Object.values(typingUsers).join(", ")} ${Object.keys(typingUsers).length > 1 ? "are" : "is"} typing...`}
+            </span>
+            <div className="flex space-x-1">
+              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: "0ms" }}></div>
+              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: "150ms" }}></div>
+              <div className="w-2 h-2 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: "300ms" }}></div>
+            </div>
+          </div>
+        )}
+
+        <div ref={messageEndRef} />
+      </div>
+
+      {/* Fixed Message Input */}
+      <div className="sticky bottom-0  bg-gray-900 p-4">
+        <MessageInput onSendMessage={handleSendMessage} isGroup={isGroupChat} />
+      </div>
+
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
       {/* Full-Screen Media Preview */}
       {fullMedia && (
         <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">

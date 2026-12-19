@@ -12,6 +12,7 @@ import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
 import CreateGroupPopup from "./groups/CreateGroupPopup";
 import Groupbar from "../Components/groups/Groupbar"; // NEW: Import the Groupbar component
+import { useGroupStore } from "../store/useGroupStore";
 
 const Sidebar = ({ toggleFriendsView }) => {
   const { selectedUser, setSelectedUser } = useChatStore();
@@ -33,6 +34,7 @@ const Sidebar = ({ toggleFriendsView }) => {
 
   // For searching among friends
   const [searchQuery, setSearchQuery] = useState("");
+  const { selectedGroup, setSelectedGroup } = useGroupStore();
 
   // Mute / Deafen state
   const [isMuted, setIsMuted] = useState(false);
@@ -63,6 +65,7 @@ const Sidebar = ({ toggleFriendsView }) => {
   // Convert friends object/array to a usable array
   const filteredFriends = useMemo(() => {
     if (!friends) return [];
+    console.log("fri:",friends);
     const friendsArray = Array.isArray(friends) ? friends : friends.friends || [];
     return friendsArray.filter((friend) => !!friend);
   }, [friends]);
@@ -75,10 +78,13 @@ const Sidebar = ({ toggleFriendsView }) => {
   // Removed the old My Account handler
 
   const handleFriendClick = (friend) => {
+  
     if (selectedUser?._id === friend._id) {
       setSelectedUser(null);
+      setSelectedGroup(null);
     } else {
       setSelectedUser(friend);
+      setSelectedGroup(null);
     }
     setIsSidebarVisible(false);
     document.getElementById("sidebar")?.classList.add("hidden");
@@ -131,12 +137,7 @@ const Sidebar = ({ toggleFriendsView }) => {
           </button>
 
           {/* Create Group Button (Top) */}
-          <button
-            className="mt-2 bg-gray-800 hover:bg-gray-700 p-2 w-10 h-10 flex items-center justify-center rounded-lg shadow-md transition-all z-40"
-            onClick={() => setIsPopupVisible(true)}
-          >
-            <FaPlus className="text-white text-lg" />
-          </button>
+        
 
           {/* Friends List */}
           <div className="mt-2 flex-1 overflow-y-auto">
@@ -182,7 +183,7 @@ const Sidebar = ({ toggleFriendsView }) => {
                 <img
                   src={authUser.profileImage}
                   alt="User"
-                  className="rounded-full w-10 h-10"
+                  className="rounded-full w-10 h-10 object-cover"
                 />
               ) : (
                 <div className="w-10 h-10 rounded-full bg-gray-700"></div>

@@ -129,7 +129,7 @@ export const getFriendsList = async (req, res) => {
   
       // Find friends using their `id` (not `_id`)
       const friends = await User.find({ _id: { $in: user.friends } })
-        .select('id username profileImage');
+        .select('id username profileImage bannerImage bio pronouns');
   
       res.json({ friends });
     } catch (error) {
@@ -169,6 +169,19 @@ export const getOnlineFriends = async (req, res) => {
         res.status(500).json({ message: "Internal server error" });
     }
 };
+
+export const getUserDetail = async (req, res) => {
+
+
+    try {
+      const user = await User.findOne({ _id: req.params.userId });
+        res.status(200).json(user);
+    } catch (error) {
+        console.error("Error fetching user details:", error.message);
+        res.status(500).json({ message: "Internal server error" });
+    }
+
+}
 
  
 

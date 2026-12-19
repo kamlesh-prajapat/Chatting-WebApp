@@ -13,6 +13,11 @@ export const useChatStore = create((set, get) => ({
     isMessagesLoading: false,
     currentPage: 1,
     hasMoreMessages: true,
+    typingUsers: {}, // State to track typing users
+
+    setMessages: (newMessages) => {
+        set({ messages: newMessages }); // ✅ Messages overwrite kar raha hai
+    },
 
     setMessages: (newMessages) => {
         set({ messages: newMessages }); // ✅ Messages overwrite kar raha hai
@@ -37,6 +42,7 @@ export const useChatStore = create((set, get) => ({
 
   
 
+<<<<<<< HEAD
     getMessages: async (id,page = 1) => {
         if (get().messageCache.has(id)) {
             set({ 
@@ -46,14 +52,21 @@ export const useChatStore = create((set, get) => ({
             return;
         }
     
+=======
+    getMessages: async (id, page = 1) => {
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
         set({ isMessagesLoading: true });
+    
         try {
             const token = localStorage.getItem('token');
             if (!token) {
                 throw new Error('No authentication token found');
             }
     
+<<<<<<< HEAD
             
+=======
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
             const res = await axiosInstance.get(`/messages/${id}`, {
                 params: { page },
                 headers: {
@@ -64,19 +77,12 @@ export const useChatStore = create((set, get) => ({
             const newMessages = res.data;
             console.log("Fetched messages:", newMessages);
     
-            set((state) => {
-                // ✅ Remove duplicates while updating state
-                const allMessages = [...state.messages, ...newMessages];
-                const uniqueMessages = Array.from(new Map(allMessages.map(m => [m._id, m])).values());
-    
-                state.messageCache.set(id, uniqueMessages);
-    
-                return {
-                    messages: uniqueMessages,
-                    currentPage: page,
-                    hasMoreMessages: newMessages.length > 0
-                };
+            set({
+                messages: newMessages, 
+                currentPage: page,
+                hasMoreMessages: newMessages.length > 0
             });
+    
         } catch (error) {
             if (error.response?.status === 401) {
                 toast.error("Session expired. Please login again.");
@@ -89,6 +95,7 @@ export const useChatStore = create((set, get) => ({
             set({ isMessagesLoading: false });
         }
     },
+    
     
 
     sendMessage: async (formData) => {
@@ -127,6 +134,8 @@ export const useChatStore = create((set, get) => ({
     
         if (socket) {
             socket.off("newMessage"); // ✅ Remove previous listeners
+            socket.off("userTyping");
+            socket.off("userStoppedTyping");
         }
     
         const handleNewMessage = (newMessage) => {
@@ -139,6 +148,22 @@ export const useChatStore = create((set, get) => ({
                 }));
             }
         };
+
+        const handleUserTyping = ({ userId, username }) => {
+            console.log("user:", userId, username )
+            set((state) => ({
+                typingUsers: { ...state.typingUsers, [userId]: username },
+            }));
+        };
+
+        const handleUserStoppedTyping = ({ userId }) => {
+            set((state) => {
+                const updatedTypingUsers = { ...state.typingUsers };
+                delete updatedTypingUsers[userId];
+                return { typingUsers: updatedTypingUsers };
+            });
+        };
+
         const handleSocketError = (error) => {
             console.error("Socket error:", error);
             setTimeout(() => {
@@ -155,10 +180,14 @@ export const useChatStore = create((set, get) => ({
                     const roomId = selectedUser._id;
                     socket.emit('joinChat', roomId);
                     socket.on("newMessage", handleNewMessage);
+                    socket.on("userTyping", handleUserTyping);
+                    socket.on("userStoppedTyping", handleUserStoppedTyping);
                     socket.on("error", handleSocketError);
                 });
             } else {
                 socket.on("newMessage", handleNewMessage);
+                socket.on("userTyping", handleUserTyping);
+                socket.on("userStoppedTyping", handleUserStoppedTyping);
                 socket.on("error", handleSocketError);
                 const roomId = selectedUser._id;
                 socket.emit('joinChat', roomId);
@@ -171,6 +200,8 @@ export const useChatStore = create((set, get) => ({
             unsubscribeFromMessages: () => {
                 if (socket) {
                     socket.off("newMessage", handleNewMessage);
+                    socket.off("userTyping", handleUserTyping);
+                    socket.off("userStoppedTyping", handleUserStoppedTyping);
                     socket.off("error", handleSocketError);
                     const roomId = selectedUser._id;
                     socket.emit('leaveChat', roomId);

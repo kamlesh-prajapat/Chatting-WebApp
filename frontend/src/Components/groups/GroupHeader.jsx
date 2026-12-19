@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X, ArrowLeft, Phone, Video, Users } from "lucide-react";
+<<<<<<< HEAD
 import { useChatStore } from "../store/useChatStore";
 
 const GroupChatHeader = () => {
@@ -11,6 +12,20 @@ const GroupChatHeader = () => {
 
   const handleClose = () => {
     setSelectedUser(null);
+=======
+import { useChatStore } from "../../store/useChatStore";
+import { useGroupStore } from "../../store/useGroupStore";
+
+const GroupChatHeader = () => {
+  const { setSelectedGroup,selectedGroup , isMessagesLoading } = useGroupStore();
+  const [callActive, setCallActive] = useState(false);
+  const [videoCallActive, setVideoCallActive] = useState(false);
+
+  if (!selectedGroup || !selectedGroup.members) return null; // Ensure this is a group
+
+  const handleClose = () => {
+    setSelectedGroup(null);
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
     document.getElementById("sidebar").classList.remove("hidden");
   };
 
@@ -22,9 +37,15 @@ const GroupChatHeader = () => {
     setVideoCallActive(true); // Simulating video call initiation
   };
 
+<<<<<<< HEAD
   const profileImage = "/images/group-icon.png"; // Default group icon
   const displayName = selectedUser.name || "Unnamed Group";
   const totalMembers = selectedUser.members.length; // Group members count
+=======
+  const profileImage = selectedGroup.profileImage || "/images/group-icon.png"; // Default group icon
+  const displayName = selectedGroup.name || "Unnamed Group";
+  const totalMembers = selectedGroup.members.length; // Group members count
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
 
   return (
     <div className="p-2.5 border-b border-base-300 relative">

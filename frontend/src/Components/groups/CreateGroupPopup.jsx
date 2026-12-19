@@ -4,6 +4,8 @@ import { FaCheckCircle } from 'react-icons/fa';
 const CreateGroupPopup = ({ friends, onClose, onCreateGroup }) => {
   const [selectedFriends, setSelectedFriends] = useState([]);
   const [groupName, setGroupName] = useState('');
+  const [groupImage, setGroupImage] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
 
   const handleFriendClick = (friendId) => {
     setSelectedFriends((prevSelected) =>
@@ -13,26 +15,52 @@ const CreateGroupPopup = ({ friends, onClose, onCreateGroup }) => {
     );
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setGroupImage(file);
+      setPreviewImage(URL.createObjectURL(file));
+    }
+  };
+
   const handleCreateGroup = () => {
     if (!groupName.trim() || selectedFriends.length === 0) {
       alert("Please enter a group name and select at least one friend.");
       return;
     }
-  
-    const groupData = {
-      name: groupName,
-      members: selectedFriends
-    };
-  
-    onCreateGroup(groupData); // Pass groupData to the function
+
+    const formData = new FormData();
+    formData.append("name", groupName);
+    formData.append("members", JSON.stringify(selectedFriends));
+    if (groupImage) {
+      formData.append("profileImage", groupImage);
+    }
+
+    onCreateGroup(formData);
   };
-  
-  
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50">
       <div className="bg-gray-900 text-white p-6 rounded-lg shadow-lg w-full max-w-md">
         <h2 className="text-2xl font-semibold mb-4">Create Group</h2>
+        
+        <div className="flex flex-col items-center mb-4">
+          <label htmlFor="groupImage" className="cursor-pointer">
+            {previewImage ? (
+              <img src={previewImage} alt="Group Preview" className="w-20 h-20 rounded-full object-cover" />
+            ) : (
+              <div className="w-20 h-20 rounded-full bg-gray-700 flex items-center justify-center text-sm">Upload</div>
+            )}
+          </label>
+          <input
+            id="groupImage"
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageChange}
+          />
+        </div>
+
         <input
           type="text"
           value={groupName}

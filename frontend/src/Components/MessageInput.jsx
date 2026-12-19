@@ -16,9 +16,15 @@ const MessageInput = () => {
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
     const fileInputRef = useRef(null);
 
+<<<<<<< HEAD
     const { sendMessage: sendUserMessage, selectedUser, socket } = useChatStore();
     const { sendMessage: sendGroupMessage, selectedGroup, groupSocket } = useGroupStore(); // Access group chat
     const { authUser } = useAuthStore(); 
+=======
+    const { sendMessage: sendUserMessage, selectedUser } = useChatStore();
+    const { sendMessage: sendGroupMessage, selectedGroup, groupSocket } = useGroupStore(); // Access group chat
+    const { authUser , socket} = useAuthStore(); 
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
 
     const handleEmojiSelect = (emoji) => {
         setText((prev) => prev + emoji.native);
@@ -54,27 +60,73 @@ const MessageInput = () => {
     };
 
     useEffect(() => {
+<<<<<<< HEAD
         if (!socket && !groupSocket) return;
         if (!selectedUser && !selectedGroup) return;
+=======
+        if (!socket) return;
+      
+        if (!selectedUser && !selectedGroup) return;
+     
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
 
         const typingTimeout = setTimeout(() => {
             if (text.trim().length) {
+                console.log("hello");
                 if (!isTyping) {
+<<<<<<< HEAD
                     if (selectedUser) socket.emit("startTyping", selectedUser._id);
                     if (selectedGroup) groupSocket.emit("startTyping", selectedGroup._id);
+=======
+                    console.log('Emitting startTyping event');
+                    if (selectedUser) {
+                        console.log('To user:', selectedUser._id);
+                        socket.emit("startTyping", { 
+                            userId: selectedUser._id,
+                            username: authUser.username
+                        });
+                    }
+                    if (selectedGroup) {
+                        console.log('To group:', selectedGroup._id);
+                        socket.emit("startTyping", { 
+                            groupId: selectedGroup._id, 
+                            userId: authUser._id, 
+                            username: authUser.username 
+                        });
+                    }
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
                     setIsTyping(true);
                 }
             } else {
                 if (isTyping) {
+<<<<<<< HEAD
                     if (selectedUser) socket.emit("stopTyping", selectedUser._id);
                     if (selectedGroup) groupSocket.emit("stopTyping", selectedGroup._id);
+=======
+                    console.log('Emitting stopTyping event');
+                    if (selectedUser) {
+                        socket.emit("stopTyping", { 
+                            userId: selectedUser._id 
+                        });
+                    }
+                    if (selectedGroup) {
+                        socket.emit("stopTyping", { 
+                            groupId: selectedGroup._id, 
+                            userId: authUser._id 
+                        });
+                    }
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
                     setIsTyping(false);
                 }
             }
-        }, 1000);
+        }, 100);
 
         return () => clearTimeout(typingTimeout);
+<<<<<<< HEAD
     }, [text, isTyping, socket, groupSocket, selectedUser, selectedGroup]);
+=======
+    }, [text, isTyping, socket, selectedUser, selectedGroup, authUser]);
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
 
     const handleSendMessage = async (e) => {
         e.preventDefault();
@@ -95,7 +147,11 @@ const MessageInput = () => {
             // Check if it's a group message or single-user message
             if (selectedGroup) {
                 await sendGroupMessage(formData); 
+<<<<<<< HEAD
                 if (groupSocket) groupSocket.emit("stopTyping", selectedGroup._id);
+=======
+                if (socket) socket.emit("stopTyping", selectedGroup._id);
+>>>>>>> 54d39b3db682d4814dc8c2e51ca1781fbecc03ff
             } else if (selectedUser) {
                 await sendUserMessage(formData);
                 if (socket) socket.emit("stopTyping", selectedUser._id);

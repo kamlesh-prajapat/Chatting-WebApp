@@ -9,10 +9,13 @@ import Sidebar from './Sidebar';
 import ChatHeader from './ChatHeader';
 import NoChatSelected from "./NoChatSelected";
 import ChatContainer from "./ChatContainer";
+import SideProfile from "./component-Settings/sidePRofile";
+import { useGroupStore } from "../store/useGroupStore";
 
 const Chat = () => {
   const { socket, connectSocket } = useAuthStore();
   const { selectedUser, setSelectedUser, getUsers, users } = useChatStore();
+  const { selectedGroup, setSelectedGroup } = useGroupStore();
 
   const [message, setMessage] = useState('');
   const [typing, setTyping] = useState('');
@@ -85,6 +88,7 @@ const Chat = () => {
   };
 
   const handleFriendSelect = (friendId, friendName) => {
+   
     setSelectedFriendId(friendId);
     setSelectedFriendName(friendName);
     const selectedFriend = users.find((friend) => friend._id === friendId);
@@ -94,6 +98,7 @@ const Chat = () => {
         username: selectedFriend.username,
         profileImage: selectedFriend.profileImage || "/images/default-profile.png",
       });
+      
     }
   };
 
@@ -115,9 +120,26 @@ const Chat = () => {
             setFriendRequestMessage={setFriendRequestMessage}
           />
         ) : (
-          (!selectedUser ? <NoChatSelected /> : <ChatContainer /> )
+         
+        
+           (!selectedUser && !selectedGroup ? <NoChatSelected /> : <ChatContainer />  )
+         
         )}
+       
       </div>
+     {selectedUser && (
+      <div className="w-1/4 bg-gray-800 p-4 border-l-2 border-gray-700">
+        <SideProfile user={user} />
+    </div>
+     )}
+
+     {selectedGroup && (
+      <div className="w-1/4 bg-gray-800 p-4 border-l-2 border-gray-700">
+        <SideProfile user={user} />
+    </div>
+     )}
+   
+      
     </div>
   );
 };
