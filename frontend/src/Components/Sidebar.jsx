@@ -10,7 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { useChatStore } from "../store/useChatStore";
 import { useAuthStore } from "../store/useAuthStore";
-import CreateGroupPopup from "./CreateGroupPopup";
+import CreateGroupPopup from "./groups/CreateGroupPopup";
 import Groupbar from "../Components/groups/Groupbar"; // NEW: Import the Groupbar component
 
 const Sidebar = ({ toggleFriendsView }) => {
@@ -172,25 +172,7 @@ const Sidebar = ({ toggleFriendsView }) => {
               <p className="text-gray-400 text-sm">No friends added yet.</p>
             )}
 
-            {groups.length > 0 && (
-              <div className="mt-4">
-                <h3 className="text-lg font-semibold mb-2">Groups</h3>
-                {groups.map((group) => (
-                  <div
-                    key={group.id}
-                    className={`flex items-center p-2 rounded-lg mb-2 cursor-pointer 
-                      ${
-                        selectedUser?.id === group.id
-                          ? "bg-blue-600"
-                          : "bg-gray-800 hover:bg-gray-700"
-                      }`}
-                    onClick={() => handleGroupClick(group)}
-                  >
-                    <span className="text-white">{group.name}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+          
           </div>
 
           {/* Bottom User/Settings Bar */}

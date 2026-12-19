@@ -14,6 +14,10 @@ export const useChatStore = create((set, get) => ({
     currentPage: 1,
     hasMoreMessages: true,
 
+    setMessages: (newMessages) => {
+        set({ messages: newMessages }); // ✅ Messages overwrite kar raha hai
+    },
+
     getUsers: async () => {
         set({ isUsersLoading: true });
         try {
@@ -31,18 +35,10 @@ export const useChatStore = create((set, get) => ({
         }
     },
 
-    getGroups: async () => {
-        try {
-            const res = await axiosInstance.get("/groups");
-            set({ groups: res.data });
-        } catch (error) {
-            console.error("Error fetching groups:", error);
-            toast.error("Failed to load groups.");
-        }
-    },
+  
 
-    getMessages: async (id, isGroup = false, page = 1) => {
-        if (get().messageCache.has(id) && page === 1) {
+    getMessages: async (id,page = 1) => {
+        if (get().messageCache.has(id)) {
             set({ 
                 messages: get().messageCache.get(id),
                 isMessagesLoading: false
@@ -57,10 +53,8 @@ export const useChatStore = create((set, get) => ({
                 throw new Error('No authentication token found');
             }
     
-            const endpoint = isGroup ? `/groups/messages/${id}` : `/messages/${id}`;
-            console.log("end poi:",endpoint);
             
-            const res = await axiosInstance.get(endpoint, {
+            const res = await axiosInstance.get(`/messages/${id}`, {
                 params: { page },
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -104,19 +98,9 @@ export const useChatStore = create((set, get) => ({
             return;
         }
     
-        const isGroup = !!selectedUser.members; // ✅ Detect group chat properly
-        formData.append("isGroup", isGroup.toString()); // ✅ Send flag to backend
-    
-        const endpoint = isGroup 
-            ? `/groups/send/${selectedUser._id || selectedUser.groupId}` 
-            : `/messages/send/${selectedUser._id}`;
-    
         try {
             console.log("Sending message to:", formData);
-            console.log("Message data:", formData.get('text'), formData.get('isGroup'), formData.get('file'));
-
-    
-            const res = await axiosInstance.post(endpoint, formData, {
+            const res = await axiosInstance.post(`/messages/send/${selectedUser._id}`, formData, {
                 headers: { "Content-Type": "multipart/form-data" },
             });
     
